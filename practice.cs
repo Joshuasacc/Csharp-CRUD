@@ -1,4 +1,5 @@
 using System;
+using System.Security.Cryptography;
 class Student_Info
 {
     int id, age;
@@ -111,15 +112,60 @@ class Program
             }
         }
     }
-    static void EditStudent()
+static void EditStudent()
+{
+    List<string> tempValues = File.ReadAllLines("student.txt").ToList();
+
+    Console.Write("Enter a user ID: ");
+    int userID = Convert.ToInt32(Console.ReadLine());
+
+    bool found = false;
+
+    for (int i = 0; i < tempValues.Count; i++)
     {
-        
+        string[] tempArray = tempValues[i].Split(',');
+
+        if (Convert.ToInt32(tempArray[0]) == userID)
+        {
+            found = true;
+
+            Console.Write("Enter new name: ");
+            string? newName = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(newName))
+                newName = tempArray[1];
+
+            Console.Write("Enter new age: ");
+            string? newAge = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(newAge))
+                newAge = tempArray[2];
+
+            Console.Write("Enter new program: ");
+            string? newProgram = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(newProgram))
+                newProgram = tempArray[3];
+
+            // Replace the existing line
+            tempValues[i] = $"{tempArray[0]},{newName},{newAge},{newProgram}";
+
+            break;
+        }
     }
+
+    if (found)
+    {
+        File.WriteAllLines("student.txt", tempValues);
+        Console.WriteLine("Student updated successfully!");
+    }
+    else
+    {
+        Console.WriteLine("Student ID not found.");
+    }
+}
     static void HomeMenu()
     {
         while(true)
         {
-            Console.WriteLine("\n| Student Grade Management System |\n1) Create Student\n2) Search Student\n3) Delete Student\n4) Edit Student");
+            Console.WriteLine("\n| Student Grade Management System |\n1) Create Student\n2) Search Student\n3) Edit Student\n4) Delete Student");
             Console.Write("\nEnter your choice: ");
             
             int finalInput;
@@ -148,9 +194,6 @@ class Program
                         EditStudent();
                         break;
                     case 4:
-                        Console.WriteLine("23");
-                        break;
-                    case 5:
                         Console.WriteLine("23");
                         break;
                 }
