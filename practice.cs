@@ -112,55 +112,86 @@ class Program
             }
         }
     }
-static void EditStudent()
-{
-    List<string> tempValues = File.ReadAllLines("student.txt").ToList();
-
-    Console.Write("Enter a user ID: ");
-    int userID = Convert.ToInt32(Console.ReadLine());
-
-    bool found = false;
-
-    for (int i = 0; i < tempValues.Count; i++)
+    static void EditStudent()
     {
-        string[] tempArray = tempValues[i].Split(',');
+        List<string> tempValues = File.ReadAllLines("student.txt").ToList();
 
-        if (Convert.ToInt32(tempArray[0]) == userID)
+        Console.Write("Enter a user ID: ");
+        int userID = Convert.ToInt32(Console.ReadLine());
+
+        bool found = false;
+
+        for (int i = 0; i < tempValues.Count; i++)
         {
-            found = true;
+            string[] tempArray = tempValues[i].Split(',');
 
-            Console.Write("Enter new name: ");
-            string? newName = Console.ReadLine();
-            if (string.IsNullOrWhiteSpace(newName))
-                newName = tempArray[1];
+            if (Convert.ToInt32(tempArray[0]) == userID)
+            {
+                found = true;
 
-            Console.Write("Enter new age: ");
-            string? newAge = Console.ReadLine();
-            if (string.IsNullOrWhiteSpace(newAge))
-                newAge = tempArray[2];
+                Console.Write("Enter new name: ");
+                string? newName = Console.ReadLine();
+                if (string.IsNullOrWhiteSpace(newName))
+                    newName = tempArray[1];
 
-            Console.Write("Enter new program: ");
-            string? newProgram = Console.ReadLine();
-            if (string.IsNullOrWhiteSpace(newProgram))
-                newProgram = tempArray[3];
+                Console.Write("Enter new age: ");
+                string? newAge = Console.ReadLine();
+                if (string.IsNullOrWhiteSpace(newAge))
+                    newAge = tempArray[2];
 
-            // Replace the existing line
-            tempValues[i] = $"{tempArray[0]},{newName},{newAge},{newProgram}";
+                Console.Write("Enter new program: ");
+                string? newProgram = Console.ReadLine();
+                if (string.IsNullOrWhiteSpace(newProgram))
+                    newProgram = tempArray[3];
 
-            break;
+                // Replace the existing line
+                tempValues[i] = $"{tempArray[0]},{newName},{newAge},{newProgram}";
+
+                break;
+            }
+        }
+
+        if (found)
+        {
+            File.WriteAllLines("student.txt", tempValues);
+            Console.WriteLine("Student updated successfully!");
+        }
+        else
+        {
+            Console.WriteLine("Student ID not found.");
         }
     }
+    static void DeleteStudent()
+    {
+        List<string> tempStudents = File.ReadAllLines("student.txt").ToList();
+        List<string> tempGrades = File.ReadAllLines("grades.txt").ToList();
 
-    if (found)
-    {
-        File.WriteAllLines("student.txt", tempValues);
-        Console.WriteLine("Student updated successfully!");
+        Console.Write("Enter a user ID: ");
+        int userID = Convert.ToInt32(Console.ReadLine());
+
+        for(int i = 0; i < tempStudents.Count; i++)
+        {
+            string[] studentHolder = tempStudents[i].Split(",");
+            if(Convert.ToInt32(studentHolder[0]) == userID)
+            {
+                tempStudents.RemoveAt(i);
+                break;
+            }
+                
+            
+        }
+        for(int x = 0; x < tempGrades.Count; x++)
+        {
+            string[] gradeHolder = tempGrades[x].Split(",");
+            if(Convert.ToInt32(gradeHolder[0]) == userID)
+                tempGrades.RemoveAt(x);
+        }
+        File.WriteAllLines("student.txt", tempStudents);
+        File.WriteAllLines("grades.txt", tempGrades);
+
+        Console.WriteLine("Student deleted successfully!");
+
     }
-    else
-    {
-        Console.WriteLine("Student ID not found.");
-    }
-}
     static void HomeMenu()
     {
         while(true)
@@ -194,7 +225,7 @@ static void EditStudent()
                         EditStudent();
                         break;
                     case 4:
-                        Console.WriteLine("23");
+                        DeleteStudent();
                         break;
                 }
             }
